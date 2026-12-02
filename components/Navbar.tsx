@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -41,9 +41,21 @@ export default function Navbar({ previewDate }: { previewDate?: Date } = {}) {
   // previewDate lets /season-preview render this same component pinned to a
   // fixed date for each season, instead of only ever showing today's — kept
   // optional so ordinary pages behave exactly as before.
-  const [season] = useState(() => seasonTheme(previewDate))
-  const [birthday] = useState(() => isCompanyBirthday(previewDate))
-  const [age] = useState(() => companyAge(previewDate))
+  //
+  // The page HTML is pre-rendered at build time, so the server picks the
+  // season of the build date (e.g. autumn for a November deploy). React keeps
+  // those server colours on hydration even though the client date says
+  // winter, which gave an autumn bar with snow falling on it. So the season
+  // is taken from the visitor's clock after mount, and the bar is remounted
+  // once (key below) so the real colours replace the build-time ones.
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => { setMounted(true) }, [])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const season = useMemo(() => seasonTheme(previewDate), [previewDate, mounted])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const birthday = useMemo(() => isCompanyBirthday(previewDate), [previewDate, mounted])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const age = useMemo(() => companyAge(previewDate), [previewDate, mounted])
   // Birthday needs a computed age mixed into its text, every other special
   // day just shows its fixed season.badge — one pill covers both.
   const badgeText = birthday ? `${age} ${tr.nav.birthday}` : season.badge
@@ -63,6 +75,7 @@ export default function Navbar({ previewDate }: { previewDate?: Date } = {}) {
 
   return (
     <nav
+      key={mounted ? 'client' : 'build'}
       className="sticky top-0 z-50"
       style={{
         position: 'relative',
