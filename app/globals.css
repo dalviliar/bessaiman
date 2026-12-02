@@ -245,11 +245,3 @@ body {
   88%  { opacity: 0.9; }
   to   { transform: translate(var(--dx, 20px), -92px) scale(1); opacity: 0; }
 }
-/* Windows "show animations" off (common on office PCs) turns this on: the
-   particles then stand still, so spread them over the bar's height (--y,
-   set per particle) instead of leaving them all in one line at the top. */
-@media (prefers-reduced-motion: reduce) {
-  .season-particle-drift, .season-particle-rise { animation: none; opacity: 0.6; }
-  .season-particle-drift { transform: translateY(var(--y, 40px)) rotate(var(--rot, 0deg)); }
-  .season-particle-rise { transform: translateY(calc(var(--y, 40px) * -1)); }
-}
