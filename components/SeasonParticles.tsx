@@ -179,6 +179,7 @@ export default function SeasonParticles({ kind, rise }: { kind: ParticleKind; ri
             animationDelay: `-${p.delay}s`,
             ['--dx' as string]: `${p.dx}px`,
             ['--rot' as string]: `${p.rot}deg`,
+            ['--y' as string]: `${Math.round(4 + ((p.id * 37) % 23) * 3.4)}px`,
             willChange: 'transform, opacity',
             background: kind === 'confetti' ? CONFETTI_COLORS[p.id % CONFETTI_COLORS.length] : undefined,
             ...(kind === 'leaf'
